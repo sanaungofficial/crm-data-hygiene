@@ -1,0 +1,21 @@
+{
+  "hubspot": {
+    "accessTokenEnv": "HUBSPOT_ACCESS_TOKEN",
+    "baseUrl": "https://api.hubapi.com",
+    "pageSize": 100,
+    "maxPages": 2000
+  },
+  "normalization": {
+    "defaultCountry": "US"
+  },
+  "dedupe": {
+    "threshold": 0.85
+  },
+  "audit": {
+    "directory": "audit"
+  },
+  "paths": {
+    "contacts": "data/contacts.json",
+    "companies": "data/companies.json"
+  }
+}
