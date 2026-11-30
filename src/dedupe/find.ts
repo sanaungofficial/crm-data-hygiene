@@ -34,15 +34,27 @@ function contactBlockKeys(record: NormalizedContact): string[] {
   return keys;
 }
 
+function domainNearKeys(domain: string): string[] {
+  const keys = new Set<string>([`domain:${domain}`]);
+  // Single-character deletions share a key with a domain one edit away, which is the company near-domain rule.
+  if (domain.length >= 8) {
+    keys.add(`domain-near:${domain}`);
+    for (let index = 0; index < domain.length; index += 1) {
+      keys.add(`domain-near:${domain.slice(0, index)}${domain.slice(index + 1)}`);
+    }
+  }
+  return [...keys];
+}
+
 function companyBlockKeys(record: NormalizedCompany): string[] {
   const keys: string[] = [];
-  if (record.domain) keys.push(`domain:${record.domain}`);
+  if (record.domain) keys.push(...domainNearKeys(record.domain));
   if (record.matchName) {
     keys.push(`name:${record.matchName}`);
     const compact = record.matchName.replace(/ /g, "");
     if (compact.length >= 4) keys.push(`prefix:${compact.slice(0, 8)}`);
-    if (record.phone) keys.push(`phone:${record.phone}`);
   }
+  if (record.phone) keys.push(`phone:${record.phone}`);
   return keys;
 }
 

@@ -45,12 +45,12 @@ export async function runPipeline(options: {
   ];
   const clustered = new Set<string>();
   for (const proposal of proposals) {
-    clustered.add(proposal.survivorId);
-    for (const duplicateId of proposal.duplicateIds) clustered.add(duplicateId);
+    clustered.add(`${proposal.objectType}:${proposal.survivorId}`);
+    for (const duplicateId of proposal.duplicateIds) clustered.add(`${proposal.objectType}:${duplicateId}`);
   }
 
   for (const contact of contacts) {
-    if (clustered.has(contact.id)) continue;
+    if (clustered.has(`contact:${contact.id}`)) continue;
     const changes = contactNormalizationChanges(contact);
     if (changes.length === 0) continue;
     audit.write({
@@ -68,7 +68,7 @@ export async function runPipeline(options: {
     });
   }
   for (const company of companies) {
-    if (clustered.has(company.id)) continue;
+    if (clustered.has(`company:${company.id}`)) continue;
     const changes = companyNormalizationChanges(company);
     if (changes.length === 0) continue;
     audit.write({

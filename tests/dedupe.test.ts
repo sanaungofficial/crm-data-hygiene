@@ -123,6 +123,21 @@ describe("pair scoring", () => {
     expect(score.reasons).toContain("fuzzy_name_and_email");
   });
 
+  it("finds a company pair when the name and the domain each differ by one character", () => {
+    const left = normalizeCompany(
+      company({ id: "a", name: "Northline Careers", domain: "northlinecareers.com" }),
+      options,
+    );
+    const right = normalizeCompany(
+      company({ id: "b", name: "Northlne Careers", domain: "northlnecareers.com" }),
+      options,
+    );
+    const score = scoreCompanyPair(left, right);
+    expect(score.confidence).toBeGreaterThanOrEqual(0.85);
+    const found = findCompanyDuplicates([left, right], 0.85);
+    expect(found.map((pair) => pairKey(pair.a, pair.b))).toEqual([pairKey("a", "b")]);
+  });
+
   it("keeps two companies with a shared name stem and different domains apart", () => {
     const lane = normalizeCompany(company({ id: "a", name: "Harbor Lane", domain: "harborlane.com" }), options);
     const labs = normalizeCompany(company({ id: "b", name: "Harbor Lane Labs", domain: "harborlanelabs.com" }), options);

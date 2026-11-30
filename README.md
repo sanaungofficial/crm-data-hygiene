@@ -77,7 +77,7 @@ flowchart TD
   score --> metrics
 ```
 
-Records are compared when they share an email key, an E.164 phone, a name block, or a company domain. Exact keys are indexed directly, so a matching email is paired even when the names differ.
+Records are compared when they share an email key, an E.164 phone, a name block, a company domain, or a company domain one character apart. Exact keys are indexed directly, so a matching email is paired even when the names differ.
 
 ## Measured results
 

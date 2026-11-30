@@ -90,4 +90,14 @@ describe("domains, titles, and locations", () => {
     const dc = normalizeLocation({ city: "Washington", state: "District of Columbia", country: "United States" });
     expect(dc.stateCode).toBe("DC");
   });
+
+  it("infers the United States only when the country is blank", () => {
+    const inferred = normalizeLocation({ city: "Oakland", state: "CA", country: null });
+    expect(inferred.countryCode).toBe("US");
+    expect(inferred.stateCode).toBe("CA");
+    const supplied = normalizeLocation({ city: "Belem", state: "PA", country: "Brasil" });
+    expect(supplied.countryCode).toBeNull();
+    expect(supplied.countryName).toBe("Brasil");
+    expect(supplied.stateCode).toBeNull();
+  });
 });

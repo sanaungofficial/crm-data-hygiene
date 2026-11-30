@@ -10,7 +10,21 @@ import { proposeContactMerges } from "../src/merge/propose.js";
 import { findContactDuplicates } from "../src/dedupe/find.js";
 import { normalizeContact } from "../src/normalize/record.js";
 import { runPipeline } from "../src/pipeline.js";
-import type { ContactRecord } from "../src/types.js";
+import type { CompanyRecord, ContactRecord } from "../src/types.js";
+
+function company(partial: Partial<CompanyRecord> & Pick<CompanyRecord, "id">): CompanyRecord {
+  return {
+    name: null,
+    domain: null,
+    phone: null,
+    website: null,
+    city: null,
+    state: null,
+    country: "US",
+    updatedAt: null,
+    ...partial,
+  };
+}
 
 function contact(partial: Partial<ContactRecord> & Pick<ContactRecord, "id">): ContactRecord {
   return {
@@ -140,6 +154,50 @@ describe("audit log", () => {
     audit.close();
     const csv = readFileSync(audit.csvPath, "utf8");
     expect(csv).toContain('"jobtitle: Director, ""Partnerships"" -> Director of Partnerships"');
+  });
+
+  it("still records a company correction when a contact with the same id is in a merge cluster", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "crm-audit-overlap-"));
+    const audit = createAuditLog({
+      directory,
+      runId: "overlap",
+      now: () => new Date("2026-05-01T00:00:00.000Z"),
+    });
+    await runPipeline({
+      contacts: [
+        contact({
+          id: "1",
+          firstName: "Jordan",
+          lastName: "Hale",
+          email: "jordan.hale@northline.co",
+          country: "US",
+        }),
+        contact({
+          id: "2",
+          firstName: "Jordan",
+          lastName: "Hale",
+          email: "Jordan.Hale@Northline.co",
+          country: "USA",
+        }),
+      ],
+      companies: [
+        company({
+          id: "1",
+          name: "Northline Studio",
+          domain: "northline.co",
+          state: "California",
+          country: "United States",
+        }),
+      ],
+      config: defaultConfig(),
+      mode: "dry-run",
+      audit,
+    });
+    audit.close();
+    const companyNormalize = audit.events.find(
+      (event) => event.action === "normalize" && event.objectType === "company" && event.recordId === "1",
+    );
+    expect(companyNormalize?.changes.some((change) => change.field === "state" && change.to === "CA")).toBe(true);
   });
 });
 

@@ -29,7 +29,8 @@ export function normalizeLocation(input: {
   let country = lookupGeo(COUNTRIES, countryRaw);
   const usState = lookupGeo(US_STATES, stateRaw);
 
-  if (!country && usState) {
+  // A blank country can be inferred from a US state. An unrecognized country stays as given.
+  if (!country && !countryRaw && usState) {
     country = lookupGeo(COUNTRIES, "US");
   }
 
